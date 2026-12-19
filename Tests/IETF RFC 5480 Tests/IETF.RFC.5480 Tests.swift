@@ -120,6 +120,20 @@ extension `IETF.RFC.5480 Tests`.`PublicKey` {
 
 extension `IETF.RFC.5480 Tests`.`ECPoint` {
     @Test
+    func `A point reads without its curve, as in the publicKey of a PKCS 8 private key`() throws {
+        #expect(try IETF.RFC.`5480`.ECPoint(octets: [0x04] + p256X + p256Y) == .uncompressed(x: p256X, y: p256Y))
+        #expect(try IETF.RFC.`5480`.ECPoint(octets: [0x02] + p256X) == .compressed(x: p256X, parity: .even))
+        #expect(try IETF.RFC.`5480`.ECPoint(octets: [0x03] + p256X) == .compressed(x: p256X, parity: .odd))
+    }
+
+    @Test
+    func `A point without its curve is refused when it is not an ECPoint`() {
+        for encoding in [[UInt8](), [0x04], [0x04, 0x01, 0x02, 0x03], [0x05, 0x01]] {
+            #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5480`.ECPoint(octets: encoding) }
+        }
+    }
+
+    @Test
     func `The hybrid form and other first octets are refused`() {
         for first: UInt8 in [0x00, 0x01, 0x05, 0x06, 0x07] {
             #expect(throws: ISO.`8824`.Error.self) {

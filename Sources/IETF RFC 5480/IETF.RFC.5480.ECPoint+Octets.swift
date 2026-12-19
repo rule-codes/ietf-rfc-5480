@@ -22,6 +22,24 @@ extension IETF.RFC.`5480`.ECPoint {
         }
     }
 
+    public init(octets: some Swift.Collection<UInt8>) throws(ISO.`8824`.Error) {
+        let coordinates = Array(octets.dropFirst())
+        switch octets.first {
+        case 0x04 where !coordinates.isEmpty && coordinates.count.isMultiple(of: 2):
+            let size = coordinates.count / 2
+            self = .uncompressed(x: Array(coordinates[..<size]), y: Array(coordinates[size...]))
+
+        case 0x02 where !coordinates.isEmpty:
+            self = .compressed(x: coordinates, parity: .even)
+
+        case 0x03 where !coordinates.isEmpty:
+            self = .compressed(x: coordinates, parity: .odd)
+
+        default:
+            throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint is 0x04 with two coordinates of one size, or 0x02 or 0x03 with one")
+        }
+    }
+
     public var octets: [UInt8] {
         switch self {
         case .uncompressed(let x, let y): [0x04] + x + y
