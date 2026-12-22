@@ -1,11 +1,17 @@
 public import ISO_8824
 
 extension IETF.RFC.`5480`.Algorithm {
+    static let oidEcPublicKey: ISO.`8824`.ObjectIdentifier = [1, 2, 840, 10_045, 2, 1]
+
+    static let oidEcDH: ISO.`8824`.ObjectIdentifier = [1, 3, 132, 1, 12]
+
+    static let oidEcMQV: ISO.`8824`.ObjectIdentifier = [1, 3, 132, 1, 13]
+
     public var objectIdentifier: ISO.`8824`.ObjectIdentifier {
         switch self {
-        case .ecPublicKey: [1, 2, 840, 10_045, 2, 1]
-        case .ecDH: [1, 3, 132, 1, 12]
-        case .ecMQV: [1, 3, 132, 1, 13]
+        case .ecPublicKey: Self.oidEcPublicKey
+        case .ecDH: Self.oidEcDH
+        case .ecMQV: Self.oidEcMQV
         }
     }
 

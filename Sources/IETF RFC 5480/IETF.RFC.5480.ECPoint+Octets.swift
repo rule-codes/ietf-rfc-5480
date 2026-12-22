@@ -3,16 +3,16 @@ public import ISO_8824
 extension IETF.RFC.`5480`.ECPoint {
     public init(octets: some Swift.Collection<UInt8>, curve: IETF.RFC.`5480`.Curve) throws(ISO.`8824`.Error) {
         let size = curve.coordinateOctets
-        let coordinates = Array(octets.dropFirst())
+        let coordinates = octets.dropFirst()
         switch (octets.first, coordinates.count) {
         case (0x04, 2 * size):
-            self = .uncompressed(x: Array(coordinates[..<size]), y: Array(coordinates[size...]))
+            self = .uncompressed(x: Array(coordinates.prefix(size)), y: Array(coordinates.dropFirst(size)))
 
         case (0x02, size):
-            self = .compressed(x: coordinates, parity: .even)
+            self = .compressed(x: Array(coordinates), parity: .even)
 
         case (0x03, size):
-            self = .compressed(x: coordinates, parity: .odd)
+            self = .compressed(x: Array(coordinates), parity: .odd)
 
         case (0x02, _), (0x03, _), (0x04, _):
             throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint on \(curve) has coordinates of \(size) octets each")
@@ -23,17 +23,17 @@ extension IETF.RFC.`5480`.ECPoint {
     }
 
     public init(octets: some Swift.Collection<UInt8>) throws(ISO.`8824`.Error) {
-        let coordinates = Array(octets.dropFirst())
+        let coordinates = octets.dropFirst()
         switch octets.first {
         case 0x04 where !coordinates.isEmpty && coordinates.count.isMultiple(of: 2):
             let size = coordinates.count / 2
-            self = .uncompressed(x: Array(coordinates[..<size]), y: Array(coordinates[size...]))
+            self = .uncompressed(x: Array(coordinates.prefix(size)), y: Array(coordinates.dropFirst(size)))
 
         case 0x02 where !coordinates.isEmpty:
-            self = .compressed(x: coordinates, parity: .even)
+            self = .compressed(x: Array(coordinates), parity: .even)
 
         case 0x03 where !coordinates.isEmpty:
-            self = .compressed(x: coordinates, parity: .odd)
+            self = .compressed(x: Array(coordinates), parity: .odd)
 
         default:
             throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint is 0x04 with two coordinates of one size, or 0x02 or 0x03 with one")
