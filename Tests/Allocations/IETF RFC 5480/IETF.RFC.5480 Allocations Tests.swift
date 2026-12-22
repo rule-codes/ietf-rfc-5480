@@ -107,9 +107,10 @@
             }
         }
 
+        // CEILING: Nine in most runs and eight in some, with the same code and input.
         @Test
         func `PublicKey.init(derEncoded:) reads a key`() {
-            Self.record("IETF.RFC.`5480`.PublicKey.init(derEncoded:)", expected: 8) {
+            Self.record("IETF.RFC.`5480`.PublicKey.init(derEncoded:)", expected: 9) {
                 do throws(ISO.`8824`.Error) { Benchmark.consume(try IETF.RFC.`5480`.PublicKey(derEncoded: Self.keyEncoded)) } catch {}
             }
         }
