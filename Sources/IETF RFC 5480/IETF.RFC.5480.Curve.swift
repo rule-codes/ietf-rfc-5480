@@ -1,5 +1,5 @@
 extension IETF.RFC.`5480` {
-    @frozen public enum Curve: Hashable, Sendable, CaseIterable {
+    @frozen public enum Curve: Hashable, CaseIterable {
         case secp192r1
         case sect163k1
         case sect163r2

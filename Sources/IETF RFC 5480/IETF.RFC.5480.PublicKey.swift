@@ -1,5 +1,5 @@
 extension IETF.RFC.`5480` {
-    @frozen public struct PublicKey: Hashable, Sendable {
+    @frozen public struct PublicKey: Hashable {
         public let algorithm: IETF.RFC.`5480`.Algorithm
 
         public let curve: IETF.RFC.`5480`.Curve

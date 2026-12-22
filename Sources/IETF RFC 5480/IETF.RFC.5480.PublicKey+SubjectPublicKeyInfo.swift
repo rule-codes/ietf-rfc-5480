@@ -22,7 +22,7 @@ extension IETF.RFC.`5480`.PublicKey {
                 algorithm: algorithm.objectIdentifier,
                 parameters: try ISO.`8825`.`Any`(erasing: curve.objectIdentifier)
             ),
-            subjectPublicKey: try ISO.`8824`.BitString(bytes: point.octets[...])
+            subjectPublicKey: try ISO.`8824`.BitString(bytes: ArraySlice(point.octets))
         )
     }
 }
