@@ -1,6 +1,6 @@
 import IETF_RFC_5280
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5480
@@ -24,8 +24,8 @@ func octets(_ hex: String) -> [UInt8] {
     return result
 }
 
-func der<Value: ISO.`8825`.DER.Serializable>(_ value: Value) throws(Value.Failure) -> [UInt8] {
-    var serializer = ISO.`8825`.DER.Serializer()
+func der<Value: ISO.`8825`.`1`.DER.Serializable>(_ value: Value) throws(Value.Failure) -> [UInt8] {
+    var serializer = ISO.`8825`.`1`.DER.Serializer()
     try serializer.serialize(value)
     return serializer.serializedBytes
 }
@@ -91,9 +91,9 @@ extension `IETF.RFC.5480 Tests`.`PublicKey` {
     func `A key without ECParameters is refused`() throws {
         let info = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: IETF.RFC.`5480`.Algorithm.ecPublicKey.objectIdentifier),
-            subjectPublicKey: try ISO.`8824`.BitString(bytes: ([0x04] + p256X + p256Y)[...])
+            subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: ([0x04] + p256X + p256Y)[...])
         )
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
     }
 
     @Test
@@ -101,20 +101,20 @@ extension `IETF.RFC.5480 Tests`.`PublicKey` {
         let info = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(
                 algorithm: IETF.RFC.`5480`.Algorithm.ecPublicKey.objectIdentifier,
-                parameters: try ISO.`8825`.`Any`(erasing: ISO.`8824`.Null())
+                parameters: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
             ),
-            subjectPublicKey: try ISO.`8824`.BitString(bytes: ([0x04] + p256X + p256Y)[...])
+            subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: ([0x04] + p256X + p256Y)[...])
         )
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
     }
 
     @Test
     func `An RSA key is refused`() throws {
         let info = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 113_549, 1, 1, 1]),
-            subjectPublicKey: try ISO.`8824`.BitString(bytes: [0x30, 0x00][...])
+            subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: [0x30, 0x00][...])
         )
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
     }
 }
 
@@ -129,14 +129,14 @@ extension `IETF.RFC.5480 Tests`.`ECPoint` {
     @Test
     func `A point without its curve is refused when it is not an ECPoint`() {
         for encoding in [[UInt8](), [0x04], [0x04, 0x01, 0x02, 0x03], [0x05, 0x01]] {
-            #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5480`.ECPoint(octets: encoding) }
+            #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.ECPoint(octets: encoding) }
         }
     }
 
     @Test
     func `The hybrid form and other first octets are refused`() {
         for first: UInt8 in [0x00, 0x01, 0x05, 0x06, 0x07] {
-            #expect(throws: ISO.`8824`.Error.self) {
+            #expect(throws: ISO.`8824`.`1`.Error.self) {
                 try IETF.RFC.`5480`.ECPoint(octets: [first] + p256X + p256Y, curve: .secp256r1)
             }
         }
@@ -144,13 +144,13 @@ extension `IETF.RFC.5480 Tests`.`ECPoint` {
 
     @Test
     func `A point of the wrong size for its curve is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`5480`.ECPoint(octets: [0x04] + p256X + p256Y, curve: .secp384r1)
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`5480`.ECPoint(octets: [0x03] + p256X.dropLast(), curve: .secp256r1)
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`5480`.ECPoint(octets: [UInt8](), curve: .secp256r1)
         }
     }

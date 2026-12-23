@@ -1,7 +1,7 @@
-public import ISO_8824
+public import ISO_8824_1
 
 extension IETF.RFC.`5480`.ECPoint {
-    public init(octets: some Swift.Collection<UInt8>, curve: IETF.RFC.`5480`.Curve) throws(ISO.`8824`.Error) {
+    public init(octets: some Swift.Collection<UInt8>, curve: IETF.RFC.`5480`.Curve) throws(ISO.`8824`.`1`.Error) {
         let size = curve.coordinateOctets
         let coordinates = octets.dropFirst()
         switch (octets.first, coordinates.count) {
@@ -15,14 +15,14 @@ extension IETF.RFC.`5480`.ECPoint {
             self = .compressed(x: Array(coordinates), parity: .odd)
 
         case (0x02, _), (0x03, _), (0x04, _):
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint on \(curve) has coordinates of \(size) octets each")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "An ECPoint on \(curve) has coordinates of \(size) octets each")
 
         default:
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint starts with 0x02, 0x03 or 0x04")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "An ECPoint starts with 0x02, 0x03 or 0x04")
         }
     }
 
-    public init(octets: some Swift.Collection<UInt8>) throws(ISO.`8824`.Error) {
+    public init(octets: some Swift.Collection<UInt8>) throws(ISO.`8824`.`1`.Error) {
         let coordinates = octets.dropFirst()
         switch octets.first {
         case 0x04 where !coordinates.isEmpty && coordinates.count.isMultiple(of: 2):
@@ -36,7 +36,7 @@ extension IETF.RFC.`5480`.ECPoint {
             self = .compressed(x: Array(coordinates), parity: .odd)
 
         default:
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "An ECPoint is 0x04 with two coordinates of one size, or 0x02 or 0x03 with one")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "An ECPoint is 0x04 with two coordinates of one size, or 0x02 or 0x03 with one")
         }
     }
 
