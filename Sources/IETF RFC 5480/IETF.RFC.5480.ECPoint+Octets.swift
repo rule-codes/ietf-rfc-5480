@@ -4,9 +4,10 @@ extension IETF.RFC.`5480`.ECPoint {
     public init(octets: some Swift.Collection<UInt8>, curve: IETF.RFC.`5480`.Curve) throws(ISO.`8824`.`1`.Error) {
         let size = curve.coordinateOctets
         let coordinates = octets.dropFirst()
-        switch (octets.first, coordinates.count) {
+        let count = coordinates.count
+        switch (octets.first, count) {
         case (0x04, 2 * size):
-            self = .uncompressed(x: Array(coordinates.prefix(size)), y: Array(coordinates.dropFirst(size)))
+            self = .uncompressed(x: Array(coordinates.prefix(count / 2)), y: Array(coordinates.dropFirst(count / 2)))
 
         case (0x02, size):
             self = .compressed(x: Array(coordinates), parity: .even)

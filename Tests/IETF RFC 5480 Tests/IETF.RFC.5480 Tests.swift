@@ -181,4 +181,42 @@ extension `IETF.RFC.5480 Tests`.`Curve` {
         let identifiers = IETF.RFC.`5480`.Curve.allCases.map(\.objectIdentifier)
         #expect(Set(identifiers).count == identifiers.count)
     }
+
+    static let table: [(curve: IETF.RFC.`5480`.Curve, identifier: ISO.`8824`.`1`.ObjectIdentifier, size: Int)] = [
+        (.secp192r1, [1, 2, 840, 10_045, 3, 1, 1], 24),
+        (.sect163k1, [1, 3, 132, 0, 1], 21),
+        (.sect163r2, [1, 3, 132, 0, 15], 21),
+        (.secp224r1, [1, 3, 132, 0, 33], 28),
+        (.sect233k1, [1, 3, 132, 0, 26], 30),
+        (.sect233r1, [1, 3, 132, 0, 27], 30),
+        (.secp256r1, [1, 2, 840, 10_045, 3, 1, 7], 32),
+        (.sect283k1, [1, 3, 132, 0, 16], 36),
+        (.sect283r1, [1, 3, 132, 0, 17], 36),
+        (.secp384r1, [1, 3, 132, 0, 34], 48),
+        (.sect409k1, [1, 3, 132, 0, 36], 52),
+        (.sect409r1, [1, 3, 132, 0, 37], 52),
+        (.secp521r1, [1, 3, 132, 0, 35], 66),
+        (.sect571k1, [1, 3, 132, 0, 38], 72),
+        (.sect571r1, [1, 3, 132, 0, 39], 72),
+    ]
+
+    @Test
+    func `Each curve has the identifier of the RFC and coordinates of its field size`() {
+        #expect(Self.table.map(\.curve) == IETF.RFC.`5480`.Curve.allCases)
+        for row in Self.table {
+            #expect(row.curve.objectIdentifier == row.identifier)
+            #expect(row.curve.coordinateOctets == row.size)
+        }
+    }
+
+    @Test(arguments: IETF.RFC.`5480`.Curve.allCases)
+    func `A point of each curve is split in the middle and one octet more or less is refused`(curve: IETF.RFC.`5480`.Curve) throws {
+        let (x, y) = ([UInt8](repeating: 1, count: curve.coordinateOctets), [UInt8](repeating: 2, count: curve.coordinateOctets))
+
+        #expect(try IETF.RFC.`5480`.ECPoint(octets: [0x04] + x + y, curve: curve) == .uncompressed(x: x, y: y))
+        #expect(try IETF.RFC.`5480`.ECPoint(octets: [0x02] + x, curve: curve) == .compressed(x: x, parity: .even))
+        for encoding in [[0x04] + x + y + [0], [0x04] + x + y.dropLast(), [0x02] + x + [0], [0x02] + x.dropLast()] {
+            #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.ECPoint(octets: encoding, curve: curve) }
+        }
+    }
 }
