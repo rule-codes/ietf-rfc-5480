@@ -109,6 +109,18 @@ extension `IETF.RFC.5480 Tests`.`PublicKey` {
     }
 
     @Test
+    func `A key whose point leaves bits of its last octet unused is refused`() throws {
+        let info = IETF.RFC.`5280`.SubjectPublicKeyInfo(
+            algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(
+                algorithm: IETF.RFC.`5480`.Algorithm.ecPublicKey.objectIdentifier,
+                parameters: try ISO.`8825`.`1`.`Any`(erasing: IETF.RFC.`5480`.Curve.secp256r1.objectIdentifier)
+            ),
+            subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: ([0x04] + p256X + p256Y)[...], paddingBits: 1)
+        )
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.PublicKey(info) }
+    }
+
+    @Test
     func `An RSA key is refused`() throws {
         let info = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 113_549, 1, 1, 1]),
@@ -218,5 +230,10 @@ extension `IETF.RFC.5480 Tests`.`Curve` {
         for encoding in [[0x04] + x + y + [0], [0x04] + x + y.dropLast(), [0x02] + x + [0], [0x02] + x.dropLast()] {
             #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.ECPoint(octets: encoding, curve: curve) }
         }
+    }
+
+    @Test
+    func `An identifier that names no curve of the RFC is refused`() {
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5480`.Curve([1, 3, 132, 0, 2]) }
     }
 }
